@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ImportPrice">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ImportPrice 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--muted:#9aabc2;--line:#26364d;--blue:#5ca7ff;--orange:#ffad5c;--green:#55d6a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d,#0b1220 320px);color:#eef4fc;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{padding:22px 4px 16px}.top h1{font-size:27px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.card h2{font-size:17px;margin:0 0 13px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0;flex:1}label{display:block;color:#b8c6d9;font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#0b1525;color:#f2f6fc;border:1px solid #34465f;border-radius:11px;padding:12px;font-size:15px;min-height:44px}button,.btn{border:0;border-radius:11px;padding:12px 14px;background:#347ed4;color:white;font-weight:650;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;min-height:43px}button.secondary,.btn.secondary{background:#26364d;color:#e8f1ff}button.ghost{background:transparent;border:1px solid #40536e;color:#d9e7fa}.searchlinks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.searchlinks a{font-size:13px}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:9px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#0c1728;border:1px solid var(--line);border-radius:13px;padding:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:5px}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.itemhead{display:flex;justify-content:space-between;gap:10px}.itemname{font-weight:650}.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#20354e;color:#b9d8ff;font-size:11px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.actions button{padding:8px 10px;min-height:34px}.bar{height:8px;background:#26364d;border-radius:8px;overflow:hidden;margin:7px 0}.bar span{display:block;height:100%;background:var(--blue)}.bar.orange span{background:var(--orange)}.notice{border-left:3px solid var(--orange);padding-left:10px}.hidden{display:none!important}.footer{color:#8193aa;font-size:11px;line-height:1.5;padding:12px 4px}
+@media(min-width:600px){.searchlinks{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body><main>
+<header class="top"><h1>🛒 ImportPrice 2027</h1><div class="sub">Сравнение зарубежной покупки с расчётной стоимостью ввоза в Россию</div></header>
+<section class="card">
+<h2>1. Найти товар</h2>
+<label for="q">Название товара или модель</label>
+<div class="row"><input id="q" placeholder="Например, iPhone 17 Pro 256 GB"><button id="searchBtn">Искать</button></div>
+<div id="searchLinks" class="searchlinks hidden"></div>
+<div class="hint">Откроются публичные результаты поиска выбранных площадок. Автоматическое извлечение цен с маркетплейсов не включено: у них нет стабильного бесплатного публичного API для полного каталога, а страницы защищены от автоматизированного доступа.</div>
+</section>
+<section class="card">
+<h2>2. Добавить найденное предложение</h2>
+<label>Название / модель</label><input id="name" placeholder="Название товара">
+<div class="row"><div><label>Цена за рубежом</label><input id="price" type="number" min="0" step="0.01" placeholder="0"></div><div><label>Валюта</label><select id="currency"><option value="EUR">Евро (€)</option><option value="USD">Доллар США ($)</option><option value="CNY">Юань (¥)</option><option value="TRY">Лира (₺)</option><option value="RUB">Рубль (₽)</option></select></div></div>
+<div class="row"><div><label>Доставка в валюте товара</label><input id="shipping" type="number" min="0" step="0.01" value="0"></div><div><label>Цена на Маркете, ₽</label><input id="market" type="number" min="0" step="0.01" placeholder="необязательно"></div></div>
+<div class="row"><div><label>Курс валюты к ₽</label><input id="rate" type="number" min="0" step="0.0001" placeholder="получить курс"></div><div style="align-self:end"><button class="secondary" id="getRate" style="width:100%">Получить курс</button></div></div>
+<label>Ссылка на зарубежное предложение (необязательно)</label><input id="url" type="url" placeholder="https://…">
+<button id="add" style="width:100%;margin-top:14px">Рассчитать и сохранить</button>
+<div id="rateStatus" class="hint"></div>
+</section>
+<section class="card">
+<h2>3. Настройки сценариев</h2>
+<div class="row"><div><label>Порог старого режима, €</label><input id="threshold" type="number" value="200" min="0"></div><div><label>Курс EUR к ₽ для порога</label><input id="eurRate" type="number" value="100" min="0" step=".01"></div></div>
+<div class="row"><div><label>Старая пошлина, % сверх порога</label><input id="oldDuty" type="number" value="15" min="0" step=".1"></div><div><label>Новая пошлина, % от базы</label><input id="newDuty" type="number" value="5" min="0" step=".1"></div></div>
+<div class="row"><div><label>НДС нового сценария, %</label><input id="vat" type="number" value="20" min="0" step=".1"></div><div><label>НДС старого сценария, % (если применимо)</label><input id="oldVat" type="number" value="0" min="0" step=".1"></div></div>
+<div class="hint notice">Ставки и порог — редактируемые сценарные допущения, а не подтверждение действующих таможенных норм. Формула не учитывает весовые минимумы и специальные категории.</div>
+</section>
+<section class="card">
+<h2>4. Мои товары</h2><div class="stats"><div class="stat"><small>Зарубежная корзина, ₽</small><strong id="sumOld">0 ₽</strong></div><div class="stat"><small>Корзина по новому сценарию</small><strong id="sumNew">0 ₽</strong></div></div>
+<div id="items" style="margin-top:12px"><div class="muted">Пока нет товаров. Добавь первый товар выше.</div></div>
+</section>
+<section class="card"><h2>5. Сравнение стоимости</h2><div id="chart" class="muted">График появится после добавления товаров.</div></section>
+<div class="footer">ImportPrice 2027 · Бесплатная локальная версия. Курсы валют загружаются через Frankfurter API. Товары хранятся локально на устройстве. Расчёты справочные: перед покупкой проверяй действующие правила ЕАЭС и РФ, применимость режима к конкретному товару и дату вступления норм в силу.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let products=JSON.parse(localStorage.getItem('ip27_products')||'[]');
+const fmt=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n||0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function links(){let q=$('q').value.trim();if(!q)return;let sites=[['AliExpress','https://www.aliexpress.com/w/wholesale-'+encodeURIComponent(q)+'.html'],['Amazon','https://www.amazon.com/s?k='+encodeURIComponent(q)],['eBay','https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)],['Google Shopping','https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)],['Яндекс Маркет','https://market.yandex.ru/search?text='+encodeURIComponent(q)],['Ozon','https://www.ozon.ru/search/?text='+encodeURIComponent(q)]];$('searchLinks').innerHTML=sites.map(([n,u])=>`<a class="btn secondary" target="_blank" rel="noopener" href="${u}">${n} ↗</a>`).join('');$('searchLinks').classList.remove('hidden');if(!$('name').value)$('name').value=q}
+$('searchBtn').onclick=links;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')links()});
+async function getRate(){let c=$('currency').value;if(c==='RUB'){$('rate').value=1;$('rateStatus').textContent='Для RUB курс равен 1.';return} $('rateStatus').textContent='Загружаю курс…';try{let d=new Date().toISOString().slice(0,10);let r=await fetch(`https://api.frankfurter.dev/v1/latest?base=${c}&symbols=RUB`);if(!r.ok)throw Error('Курс недоступен');let j=await r.json();$('rate').value=j.rates.RUB;$('rateStatus').textContent=`Курс ${c}/RUB: ${j.rates.RUB}. Дата курса: ${j.date}. Источник: Frankfurter.`}catch(e){$('rateStatus').textContent='Не удалось получить курс. Введи его вручную.'}}
+$('getRate').onclick=getRate;$('currency').onchange=()=>{$('rate').value='';$('rateStatus').textContent='';};
+function settings(){return {threshold:+$('threshold').value||0,eurRate:+$('eurRate').value||1,oldDuty:(+$('oldDuty').value||0)/100,newDuty:(+$('newDuty').value||0)/100,vat:(+$('vat').value||0)/100,oldVat:(+$('oldVat').value||0)/100}}
+function calc(p){let s=settings(),base=(p.price+p.shipping)*p.rate,limit=s.threshold*s.eurRate,oldExcess=Math.max(0,base-limit),old=base+oldExcess*s.oldDuty,oldTotal=old*(1+s.oldVat),duty=base*s.newDuty,newTotal=(base+duty)*(1+s.vat);return {...p,base,oldTotal,newTotal}}
+function save(){localStorage.setItem('ip27_products',JSON.stringify(products));render()}
+$('add').onclick=()=>{let p={name:$('name').value.trim(),price:+$('price').value,shipping:+$('shipping').value||0,currency:$('currency').value,rate:+$('rate').value,market:+$('market').value||0,url:$('url').value.trim(),date:new Date().toISOString()};if(!p.name||!(p.price>=0)||!(p.rate>0)||!$('price').value){alert('Заполни название, цену и положительный курс валюты.');return}products.push(p);save();$('price').value='';$('shipping').value=0;$('market').value='';$('url').value='';$('rateStatus').textContent='Товар сохранён.'};
+function render(){let arr=products.map(calc),old=arr.reduce((a,p)=>a+p.oldTotal,0),nw=arr.reduce((a,p)=>a+p.newTotal,0);$('sumOld').textContent=fmt(old);$('sumNew').textContent=fmt(nw);
+if(!arr.length){$('items').innerHTML='<div class="muted">Пока нет товаров. Добавь первый товар выше.</div>';$('chart').textContent='График появится после добавления товаров.';return}
+$('items').innerHTML=arr.map((p,i)=>`<div class="item"><div class="itemhead"><div><div class="itemname">${esc(p.name)}</div><div class="muted">${p.price} ${p.currency} + доставка ${p.shipping} · курс ${p.rate}</div></div><span class="pill">${esc(p.currency)}</span></div><div class="row" style="margin-top:8px"><div><div class="muted">Старый сценарий</div><b style="color:var(--blue)">${fmt(p.oldTotal)}</b></div><div><div class="muted">Новый сценарий</div><b style="color:var(--orange)">${fmt(p.newTotal)}</b></div>${p.market?`<div><div class="muted">Маркет / Ozon</div><b>${fmt(p.market)}</b></div>`:''}</div>${p.market?`<div class="muted" style="margin-top:5px">Разница с ценой площадки (новый сценарий): ${fmt(p.market-p.newTotal)}</div>`:''}<div class="actions">${p.url?`<a class="btn secondary" href="${esc(p.url)}" target="_blank" rel="noopener">Открыть предложение ↗</a>`:''}<button class="secondary" onclick="removeItem(${i})">Удалить</button></div></div>`).join('');
+let max=Math.max(...arr.flatMap(p=>[p.oldTotal,p.newTotal,p.market||0]),1);$('chart').innerHTML=arr.map(p=>`<div style="margin:12px 0"><b>${esc(p.name)}</b><div class="muted">Старый сценарий · ${fmt(p.oldTotal)}</div><div class="bar"><span style="width:${p.oldTotal/max*100}%"></span></div><div class="muted">Новый сценарий · ${fmt(p.newTotal)}</div><div class="bar orange"><span style="width:${p.newTotal/max*100}%"></span></div>${p.market?`<div class="muted">Маркет / Ozon · ${fmt(p.market)}</div><div class="bar" style="background:#3c4b60"><span style="width:${p.market/max*100}%;background:#a9b5c5"></span></div>`:''}</div>`).join('')}
+function removeItem(i){products.splice(i,1);save()}
+['threshold','eurRate','oldDuty','newDuty','vat','oldVat'].forEach(id=>$(id).addEventListener('change',render));render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
