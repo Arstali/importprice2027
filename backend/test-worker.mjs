@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import worker,{parseResults} from './worker.mjs';
+let data={shopping_results:[{title:'Phone',source:'Store',price:'$399',extracted_price:399,product_link:'https://example.com/product/1'},{title:'Monthly',source:'Store',price:'$10',extracted_price:10,installment:{price:'$10'},link:'https://example.com/2'},{title:'Bad currency',source:'Store',price:'€22',extracted_price:22,link:'https://example.com/3'},{title:'Bad URL',source:'Store',price:'$12',extracted_price:12,link:'javascript:alert(1)'}]};
+assert.equal(parseResults(data,'us').length,1);assert.equal(parseResults(data,'us')[0].price,399);assert.equal(parseResults(data,'ru').length,0);
+const url='https://x.workers.dev/search',origin='https://arstali.github.io',env={ACCESS_TOKEN:'test-token',SERPAPI_KEY:'fixture-only'};
+const req=(token='test-token',q='Phone',reg='us',o=origin)=>new Request(url,{method:'POST',headers:{Origin:o,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({q,region:reg})});
+assert.equal((await worker.fetch(req('wrong'),env)).status,401);assert.equal((await worker.fetch(req('test-token','Phone','us','https://bad.test'),env)).status,403);assert.equal((await worker.fetch(req('test-token','','us'),env)).status,400);
+globalThis.fetch=async (u)=>{let x=new URL(u);assert.equal(x.hostname,'serpapi.com');assert.equal(x.searchParams.get('engine'),'google_shopping');assert.equal(x.searchParams.get('q'),'Phone');return new Response(JSON.stringify(data));};
+let r=await worker.fetch(req(),env);assert.equal(r.status,200);assert.equal((await r.json()).offers.length,1);console.log('PASS: result normalization, invalid prices/links, CORS/origin, auth, input validation, mocked provider');
